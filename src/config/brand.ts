@@ -21,8 +21,8 @@ const SLUG = "comvex";
 /** Shown upper case everywhere. The only place the ticker is written. */
 const TICKER = "COMVEX";
 const DOMAIN = "comvex.xyz";
-/** X account of the project. Empty until the owner names one (the order gave only https://x.com/). */
-const X_HANDLE: string = "";
+/** X account of the project (named by the owner on 3 Dec 2026). Empty would hide every X link and meta tag. */
+const X_HANDLE: string = "comvex_xyz";
 
 export const BRAND = {
   name: NAME,
