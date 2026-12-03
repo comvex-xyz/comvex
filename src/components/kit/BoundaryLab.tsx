@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import type { Hex } from "viem";
 import { FEEDS, ETH_USD_FEED, feedByAddress } from "@/config/feeds";
 import { CHAIN, explorerAddress, shortAddress } from "@/config/brand";
-import { registryLive } from "@/config/contracts";
+import { CONTRACTS, gateLive, registryLive } from "@/config/contracts";
 import { GATE_ABI } from "@/lib/abi";
 import { gateCallData, standardOffsets, type Mode, type TargetSpec } from "@/lib/cutoff/boundary";
 import { checkReportBits, submissionOf, submitData } from "@/lib/cutoff/tx";
@@ -125,7 +125,9 @@ export function BoundaryLab({ initialFeed, initialMaxAge }: { initialFeed?: stri
           </div>
           <p className="muted" style={{ fontSize: 13 }}>
             {kind === "gate"
-              ? "ComvexPriceGate.readFresh(feed, maxAge): the reference guard. Until it is deployed, its runtime code is placed at a fixed address with a state override for the call only."
+              ? gateLive()
+                ? `ComvexPriceGate.readFresh(feed, maxAge): the reference guard, deployed at ${CONTRACTS.gate}.`
+                : "ComvexPriceGate.readFresh(feed, maxAge): the reference guard. Until it is deployed, its runtime code is placed at a fixed address with a state override for the call only."
               : kind === "address"
                 ? `A contract already on ${CHAIN.name}. The call data is what your contract runs when it reads the price; give the function that uses the guard.`
                 : "Runtime bytecode that is not deployed yet (forge inspect <Contract> deployedBytecode). It is placed with a state override for the call only; a report from it is recorded as candidate code."}

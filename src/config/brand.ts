@@ -43,8 +43,8 @@ export const BRAND = {
   x: X_HANDLE ? `https://x.com/${X_HANDLE}` : "",
   hasX: X_HANDLE.length > 0,
   xHandle: X_HANDLE ? `@${X_HANDLE}` : "",
-  // Public source repository: none yet, so it stays hidden.
-  github: "",
+  // Public source repository.
+  github: "https://github.com/comvex-xyz/comvex",
   /** Security contact on the project's own domain (README fallback for private reports). */
   securityEmail: `security@${DOMAIN}`,
   ca: CA,

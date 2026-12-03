@@ -9,7 +9,7 @@ import artifacts from "@/lib/contracts/artifacts.json";
  *   - eth_call to the contracts the site reads (ComvexCutoffRegistry, ComvexPriceGate, the Chainlink feeds on Robinhood Chain,
  *     $COMVEX once it exists), or to ANY address when the call is one of a few plain read selectors (see below);
  *   - eth_estimateGas for ComvexCutoffRegistry (no value: it holds no funds), a plain ETH transfer, or an ERC-20
- *     transfer/approve on any token (capped gas). Contract creation (deploying from /deploy) is estimated only for this
+ *     transfer/approve on any token (capped gas). Contract creation is estimated only for this
  *     build's own creation code;
  *   - no state or block overrides: the boundary run has its own route (/api/boundary) with its own limits;
  *   - nothing is ever sent: transactions go from the visitor's own wallet. No eth_getLogs: scans run on the server.
@@ -123,7 +123,7 @@ export function checkBatch(calls: Call[], targets = readTargets()): { units: num
       if (params.length > 2) return { error: "State overrides are not relayed." };
       const tx = params[0] as { to?: unknown; gas?: unknown; data?: unknown; value?: unknown } | undefined;
       if (c.method === "eth_estimateGas" && tx && typeof tx === "object" && tx.to === undefined) {
-        // Contract creation: only this build's own creation code (the owner's /deploy page), no value.
+        // Contract creation: only this build's own creation code, no value.
         const d = String((tx as { data?: unknown }).data ?? (tx as { input?: unknown }).input ?? "").toLowerCase();
         if (!CREATION_CODES.has(d)) return { error: "Only this build's contracts may be estimated for creation." };
         const shaped = shapeTx(tx as Record<string, unknown>, GAS_CAP_HEX, false);

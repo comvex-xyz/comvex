@@ -1,20 +1,22 @@
 import { isAddress } from "@/config/brand";
 
 /*
- * COMVEX's own contracts on Robinhood Chain (chain 4663). Not deployed yet: both addresses are empty until the owner deploys
- * them from /deploy (localhost only) and checks them with `npm run verify-deployment`.
+ * COMVEX's own contracts on Robinhood Chain (chain 4663), deployed by the owner on 3 Dec 2026 and checked with
+ * `npm run verify-deployment` (MATCH) and source-verified on the explorer.
  *   registry  ComvexCutoffRegistry (+ internal library ComvexAgeRule): public record of cutoff policies (feed + maximum age)
  *             and boundary reports. Computes each case's expected verdict, checks the round and the target's code hash, and
  *             runs the live case itself. No owner, no admin, no fee, no upgrade, holds no funds.
  *   gate      ComvexPriceGate: the reference cutoff guard (readFresh / isFresh). Stateless, no owner.
  */
 const DEPLOYED = {
-  registry: "",
-  gate: "",
-  /** Block of the registry's deployment transaction (0 until deployed). */
-  block: 0,
-  registryTx: "",
-  gateTx: "",
+  registry: "0x7305f094e68adf1e82b4d7b7379e40eeec50b415",
+  gate: "0x9b738ed6b8a75ea3f31f37837b821a80878c460f",
+  /** Block of the registry's deployment transaction. */
+  block: 128974433,
+  /** Block of the gate's deployment transaction (a later block than the registry's). */
+  gateBlock: 128974529,
+  registryTx: "0xd0b7e5c769e57dc1386c5b496b1f27afccf8907ba704ac291206b934e5af0f90",
+  gateTx: "0xeebb99e14bac6a243bd8f3daca83173db06646f88e01e2e42f31b8ce507c8d91",
 };
 
 /**

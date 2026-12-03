@@ -10,7 +10,7 @@ This repository is the working code behind https://comvex.xyz.
 
 - **What runs today.** Policy authoring with a generated Solidity guard and Foundry test (written in the browser), the boundary run against the reference gate, any deployed contract or undeployed bytecode, live feed ages and measured update rhythm for all 63 Chainlink feeds on Robinhood Chain, and the report pages.
 - **What reads live data.** Every number comes from Robinhood Chain through JSON-RPC: `latestRoundData()` and `getRoundData()` of the feeds through Multicall3, and `eth_call` with a block-time override (the fourth parameter) and a state override for the boundary cases. Nothing is filled in when a read fails.
-- **The contracts.** `ComvexCutoffRegistry` records policies and reports and checks on chain what it can (expected verdicts, the round, the code hash, the live case). `ComvexPriceGate` is the reference guard. Both are **not deployed yet**; until they are, every write is shown as a dry run with its exact call data.
+- **The contracts.** `ComvexCutoffRegistry` records policies and reports and checks on chain what it can (expected verdicts, the round, the code hash, the live case). `ComvexPriceGate` is the reference guard. Both are deployed on Robinhood Chain (`0x7305f094e68adf1e82b4d7b7379e40eeec50b415` and `0x9b738ed6b8a75ea3f31f37837b821a80878c460f`, 3 December 2026) and their source has a full match on Sourcify (creation and runtime code). Every write is still shown first as a dry run with its exact call data before a wallet signs it.
 - **Planned, not built.** Paying for hosted runs across many feeds and contract versions with $COMVEX is a Concept.
 - **What nothing here claims.** A passing boundary covers the age rule at the tested offsets for one round. It does not make a contract correct, does not judge the price itself, and gives $COMVEX no value.
 
@@ -18,7 +18,7 @@ This repository is the working code behind https://comvex.xyz.
 
 | Path | What it is |
 |---|---|
-| `src/app/` | Pages (`/`, `/policy`, `/boundary`, `/feeds`, `/reports`, `/docs`, `/token`, local-only `/deploy`) and API routes. |
+| `src/app/` | Pages (`/`, `/policy`, `/boundary`, `/feeds`, `/reports`, `/docs`, `/token`) and API routes. |
 | `src/components/` | Interface components: the kit (policy builder, boundary lab, feeds table, reports), site shell, wallet dialog. |
 | `src/config/` | `brand.ts` (name, ticker, token address, links), `contracts.ts` (deployed addresses), `feeds.ts` (the 63 feeds). |
 | `src/lib/cutoff/` | The guard generator, the boundary run, the rhythm maths, the feed allowlist, registry types and reasons. |
@@ -56,16 +56,18 @@ npm run boundary -- --feed <feed> --max-age 60 --target <your contract> --call <
 
 ### What was checked for this snapshot
 
-Checked on 3 December 2026, before the contracts were deployed:
+Checked on 3 December 2026, after both contracts were deployed on Robinhood Chain mainnet:
 
 - `npm run typecheck` and `npx eslint src examples`: clean.
-- `npm test`: 48 of 48 passed.
-- `forge test`: 34 of 34 passed (unit, hostile targets, fuzz, three invariants, the generated policy test). On a Robinhood Chain fork: 5 of 5 fork tests (ETH / USD, BTC / USD and NVDA / USD boundaries, round history, deploy gas) and 4 of 4 tests of the generated policy against the real ETH / USD round.
-- Browser run on a local fork of Robinhood Chain (chain id 4663) with both contracts deployed on it: 10 of 10 steps passed (wallet dialog and menu, header widths 360 to 1440, the home boundary run, policy files and dry run, registering a policy, a gate report, an off-by-one guard recorded as differing, a candidate-code report, the report pages with a re-run, all 63 feeds). `verify-deployment` printed MATCH for the deployed pair and MISMATCH when the addresses were swapped.
+- `npm test`: 50 of 50 passed.
+- `forge test` (earlier the same day, before the mainnet deployment; no contract source changed since): 34 of 34 passed (unit, hostile targets, fuzz, three invariants, the generated policy test). On a Robinhood Chain fork: 5 of 5 fork tests (ETH / USD, BTC / USD and NVDA / USD boundaries, round history, deploy gas) and 4 of 4 tests of the generated policy against the real ETH / USD round.
+- Browser run on a local fork of Robinhood Chain (chain id 4663) with both contracts deployed on it: 10 of 10 steps passed (wallet dialog and menu, header widths 360 to 1440, the home boundary run, policy files and dry run, registering a policy, a gate report, an off-by-one guard recorded as differing, a candidate-code report, the report pages with a re-run, all 63 feeds). `verify-deployment` printed MATCH for the deployed pair and MISMATCH when the addresses were swapped. `/deploy` answers 404 on every host.
 - Deploy gas on that fork: `ComvexCutoffRegistry` 2,084,141, `ComvexPriceGate` 248,302.
-- `npm run boundary` against Robinhood Chain mainnet (ETH / USD, 60 s): +59 s and +60 s accepted, +61 s and the live case refused, 4 of 4 as the rule expects.
+- `npm run boundary` against Robinhood Chain mainnet (before the deployment, gate placed with an override) (ETH / USD, 60 s): +59 s and +60 s accepted, +61 s and the live case refused, 4 of 4 as the rule expects.
+- Mainnet deployment: `ComvexCutoffRegistry` at `0x7305f094e68adf1e82b4d7b7379e40eeec50b415` (block 128,974,433) and `ComvexPriceGate` at `0x9b738ed6b8a75ea3f31f37837b821a80878c460f` (block 128,974,529). Both receipts have status 1 and the expected contract address; `verify-deployment` printed MATCH against the official RPC; Sourcify reports a full match for both.
+- A boundary run on the deployed gate through `POST /api/boundary` (ETH / USD, 60 s, not placed with an override): +59 s and +60 s accepted, +61 s refused with `StalePrice(61, 60)`, the live case accepted, 4 of 4 as the rule expects.
 
-Not run for this snapshot: a deployment on Robinhood Chain mainnet (none exists yet) and WalletConnect (no project id configured).
+Not run for this snapshot: no transaction was sent to the mainnet contracts (0 policies, 0 reports at the time of writing); WalletConnect (no project id configured).
 
 ## Look at the site
 
@@ -81,8 +83,8 @@ Open http://localhost:4950. Feeds, policies and boundary runs work with no confi
 
 | Contract | Address | Explorer |
 |---|---|---|
-| ComvexCutoffRegistry | not deployed yet | — |
-| ComvexPriceGate | not deployed yet | — |
+| ComvexCutoffRegistry | `0x7305f094e68adf1e82b4d7b7379e40eeec50b415` | [Blockscout](https://robinhoodchain.blockscout.com/address/0x7305f094e68adf1e82b4d7b7379e40eeec50b415) |
+| ComvexPriceGate | `0x9b738ed6b8a75ea3f31f37837b821a80878c460f` | [Blockscout](https://robinhoodchain.blockscout.com/address/0x9b738ed6b8a75ea3f31f37837b821a80878c460f) |
 
 `ComvexCutoffRegistry` keeps cutoff policies (feed, maximum age, author) and boundary reports. When a report is submitted it computes the expected verdict of every case from the policy, checks that the feed knows the round and stores the round's real `updatedAt`, checks the target's code hash, and runs the live case itself in the same transaction. Which offset cases were accepted is the reporter's statement (a contract cannot move its own clock), tied to a report hash that anyone can recompute from the published requests. `ComvexPriceGate` is a stateless reference guard (`readFresh`, `isFresh`). Both have no owner, no admin, no fee, no pause and no upgrade, and hold no funds.
 
@@ -90,6 +92,12 @@ Open http://localhost:4950. Feeds, policies and boundary runs work with no confi
 
 ```
 npm run verify-deployment -- --registry <address> --registry-tx <creation tx> --gate <address> --gate-tx <creation tx>
+```
+
+For the live pair:
+
+```
+npm run verify-deployment -- --registry 0x7305f094e68adf1e82b4d7b7379e40eeec50b415 --registry-tx 0xd0b7e5c769e57dc1386c5b496b1f27afccf8907ba704ac291206b934e5af0f90 --gate 0x9b738ed6b8a75ea3f31f37837b821a80878c460f --gate-tx 0xeebb99e14bac6a243bd8f3daca83173db06646f88e01e2e42f31b8ce507c8d91
 ```
 
 The script compares the bytecode on Robinhood Chain with the build in this repository and prints MATCH or the first difference. `VERIFY_RPC_URL` points it at another endpoint.
@@ -131,7 +139,7 @@ $COMVEX is the Comvex token on Robinhood Chain. Contract address: announced on h
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Shared rate-limit store (otherwise per instance, in memory) | `https://…`, token string |
 | `STORE_KEY_PREFIX` | Key prefix in that store | short string, default `comvex:` |
 
-3. Contracts: deploy `ComvexCutoffRegistry` and `ComvexPriceGate` (no constructor arguments, any order), put both addresses, the registry's block and both creation transactions into `src/config/contracts.ts`, then run `npm run verify-deployment`.
+3. Contracts: deploy `ComvexCutoffRegistry` and `ComvexPriceGate` (no constructor arguments, any order), put both addresses, both deployment blocks and both creation transactions into `src/config/contracts.ts`, then run `npm run verify-deployment`.
 4. After the deploy: `/` answers 200, `/api/health` returns `ok: true`, `/api/proof` shows chain id 4663, and a run on `/boundary` returns four cases.
 
 ## Contributing
