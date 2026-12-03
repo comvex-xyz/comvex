@@ -12,7 +12,7 @@ import { HeroWindow } from "@/components/home/HeroWindow";
 import { FeedMarquee } from "@/components/home/FeedMarquee";
 import { HomeRhythm } from "@/components/home/HomeRhythm";
 import { ReportsStrip } from "@/components/home/ReportsStrip";
-import { REGISTRY_NAME } from "@/config/contracts";
+import { REGISTRY_NAME, registryLive } from "@/config/contracts";
 
 export const metadata: Metadata = pageMeta({ path: "/", title: HOME_TITLE, description: HOME_DESCRIPTION });
 
@@ -130,7 +130,7 @@ export default function Home() {
                 <span>·</span>
                 <span>Every request shown</span>
                 <span>·</span>
-                <span>Reports recorded on chain</span>
+                <span>{registryLive() ? "Reports recorded on chain" : "Report registry not deployed yet"}</span>
               </div>
             </div>
             <div className="hero-window">

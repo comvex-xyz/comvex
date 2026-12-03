@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ETH_USD_FEED } from "@/config/feeds";
+import { ETH_USD_FEED, feedByAddress } from "@/config/feeds";
+import { updateRule } from "@/lib/feedrule";
 import { MarkGlyph } from "@/components/site/Mark";
 import { LiveDot, Roll, dur, useFeeds } from "@/components/site/Live";
 import { PlayIcon, FileIcon, PulseIcon, ListIcon, BookIcon } from "@/components/site/Icons";
@@ -10,6 +11,7 @@ import { Terminal } from "@/components/kit/Terminal";
 import { useBoundary } from "@/components/kit/useBoundary";
 
 const MAX_AGE = 60;
+const ETH_FEED = feedByAddress(ETH_USD_FEED);
 
 /** A clock that ticks every `every` ms, so ages count up between feed refreshes. */
 export function useTick(every = 1000) {
@@ -107,6 +109,11 @@ export function HeroWindow() {
           <p className="faint" style={{ fontSize: 11.5, marginTop: 8 }}>
             The rule, drawn: accept up to {MAX_AGE} s after the round, refuse from {MAX_AGE + 1} s. The run below asks the chain.
           </p>
+          {ETH_FEED ? (
+            <p className="faint" style={{ fontSize: 11.5, marginTop: 4 }} data-testid="hero-update-rule">
+              ETH/USD updates on {updateRule(ETH_FEED.deviation, ETH_FEED.heartbeat)} (Chainlink feed directory).
+            </p>
+          ) : null}
           <div className="code" style={{ marginTop: 14 }}>
             <div className="code-head">
               <span className="mono">eth_call · block-time overrides</span>
