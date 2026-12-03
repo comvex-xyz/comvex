@@ -1,29 +1,20 @@
 /*
- * Comvex mark (public/brand/mark.webp, written by referensi/tools/make-assets.mjs, later by apply-owner-assets.mjs) drawn as a
- * CSS mask filled with the site green, so it stays one crisp colour on every dark surface. The ?v= is the file's sha256 prefix.
+ * Comvex mark: the owner's two-colour logo (public/brand/mark.webp, written by referensi/tools/apply-owner-assets.mjs), drawn as
+ * a plain image so both greens keep their own colour on the dark surfaces. The ?v= is the file's sha256 prefix.
  */
-const MARK_URL = "url(/brand/mark.webp?v=27c9e740)";
+const MARK_SRC = "/brand/mark.webp?v=96926c54";
 
 export function MarkGlyph({ size = 24 }: { size?: number }) {
   return (
-    <span
+    <img
+      src={MARK_SRC}
+      alt=""
       aria-hidden="true"
       data-testid="brand-mark"
-      style={{
-        display: "inline-block",
-        flex: "none",
-        width: size,
-        height: size,
-        backgroundColor: "var(--g)",
-        WebkitMaskImage: MARK_URL,
-        maskImage: MARK_URL,
-        WebkitMaskSize: "contain",
-        maskSize: "contain",
-        WebkitMaskRepeat: "no-repeat",
-        maskRepeat: "no-repeat",
-        WebkitMaskPosition: "center",
-        maskPosition: "center",
-      }}
+      width={size}
+      height={size}
+      decoding="async"
+      style={{ display: "inline-block", flex: "none", width: size, height: size, objectFit: "contain" }}
     />
   );
 }

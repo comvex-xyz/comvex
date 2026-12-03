@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { BRAND, CHAIN, hasGithub } from "@/config/brand";
 
 /** Share image version: sha256 prefix of src/app/opengraph-image.jpg (bump when the file changes). */
-export const OG_V = "df8892df";
-export const OG_ALT = `${BRAND.name}: ${BRAND.slogan} ${BRAND.tagline}`;
+export const OG_V = "88fcf9c5";
+export const OG_ALT = `${BRAND.name} logo and wordmark`;
 
 export const HOME_TITLE = `${BRAND.name} | ${BRAND.slogan.replace(/\.$/, "")}`;
 export const HOME_DESCRIPTION = `Pick a real Chainlink feed on ${BRAND.chainName} and a maximum age, download a Solidity guard with its Foundry test, run the 59, 60 and 61 second boundary against live chain state, and record the report on chain.`;

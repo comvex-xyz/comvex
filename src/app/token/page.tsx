@@ -25,7 +25,7 @@ export default function TokenPage() {
     >
       <section id="address" className="box" style={{ display: "grid", gap: 14, marginTop: 32 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <img src="/brand/mark-tile.webp?v=405a9f9d" alt={`${BRAND.symbol} token logo`} width={52} height={52} style={{ borderRadius: 8 }} data-testid="token-logo" />
+          <img src="/brand/mark-tile.webp?v=5726b9d6" alt={`${BRAND.symbol} token logo`} width={52} height={52} style={{ borderRadius: 8 }} data-testid="token-logo" />
           <div>
             <p style={{ fontSize: 20 }}>{BRAND.tokenName}</p>
             <p className="label">{BRAND.symbol}</p>
